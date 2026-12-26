@@ -137,7 +137,6 @@ public class CuriosServerPayloadHandler {
         ItemStack stack =
             player.isCreative() ? data.carried() : player.containerMenu.getCarried();
         player.containerMenu.setCarried(ItemStack.EMPTY);
-        // The client builds the menu from its own slots, so send it the server's slots first.
         CuriosApi.getCuriosInventory(player).ifPresent(handler -> PacketDistributor.sendToPlayer(
             serverPlayer, new SPacketSyncCurios(serverPlayer.getId(), handler.getCurios())));
         player.openMenu(new CuriosContainerProvider());
