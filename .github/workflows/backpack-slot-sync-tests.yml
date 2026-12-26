@@ -1,6 +1,5 @@
 name: Backpack slot sync tests
 
-# Manual only. Runs the Curios slot sync GameTests with Sophisticated Backpacks as a test-only dependency.
 on:
   workflow_dispatch:
 

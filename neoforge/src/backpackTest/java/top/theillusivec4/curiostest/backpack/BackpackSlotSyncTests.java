@@ -83,14 +83,6 @@ import top.theillusivec4.curios.common.network.server.CuriosServerPayloadHandler
 import top.theillusivec4.curios.common.network.server.sync.SPacketSyncCurios;
 import top.theillusivec4.curios.common.network.server.sync.SPacketSyncStack;
 
-/**
- * Curios slot sync tests A and B, with an equipped Sophisticated Backpacks backpack, and test C,
- * which checks which thread may change a slot count.
- *
- * <p>Tests A and B each have a server player and a second player that stands in for that player's
- * client: the client player gets only what the server would send it, decoded through the real
- * codecs. Test A or B is red when the client's back[0] no longer holds the server's backpack.
- */
 @GameTestHolder(CuriosConstants.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class BackpackSlotSyncTests {
@@ -120,14 +112,11 @@ public class BackpackSlotSyncTests {
     }
   };
 
-  /** Test A: the server has one more charm slot than the client, then Curios opens its menu. */
   @GameTest(template = "empty", timeoutTicks = 200)
   public static void charmMismatchMenuWritesClientBack(GameTestHelper helper) {
     ServerPlayer server = player(helper, "sync-a-server");
     ServerPlayer client = player(helper, "sync-a-client");
     fixture(server, client);
-    // The client misses this modifier's sync: it stays at the base three charm slots until the
-    // server sends it something more when Curios opens.
     curios(server).addTransientSlotModifier("charm", CHARM, 1,
         AttributeModifier.Operation.ADD_VALUE);
     step(helper, "A", WARMUP_TICKS, () -> {
@@ -195,7 +184,6 @@ public class BackpackSlotSyncTests {
     });
   }
 
-  /** Test B: the server's back[0] packet is held unencoded while its item object is emptied. */
   @GameTest(template = "empty", timeoutTicks = 200)
   public static void heldBackPacketEncodesEmpty(GameTestHelper helper) {
     ServerPlayer server = player(helper, "sync-b-server");
@@ -263,12 +251,6 @@ public class BackpackSlotSyncTests {
     });
   }
 
-  /**
-   * Test C: a charm slot is added, then another thread reads the charm slots before the game
-   * thread does. Mods read curios from worker threads, such as block raycasts. A resize on such a
-   * thread races the game thread's slot sync and can leave a client with fewer slots than the
-   * server, so it then rejects the server's stacks for the missing slots.
-   */
   @GameTest(template = "empty", timeoutTicks = 100)
   public static void otherThreadReadKeepsSlotCount(GameTestHelper helper) {
     ServerPlayer player = player(helper, "sync-c-player");
@@ -294,7 +276,6 @@ public class BackpackSlotSyncTests {
     });
   }
 
-  /** Sends Backpacks' normal open request and builds the client's menu from the server reply. */
   private static String openBackpack(GameTestHelper helper, ServerPlayer server,
                                      ServerPlayer client) {
     try {
@@ -334,7 +315,6 @@ public class BackpackSlotSyncTests {
     }
   }
 
-  /** Runs a test step after the delay; a step that throws first removes the test's sync players. */
   private static void step(GameTestHelper helper, String test, int delay, Runnable body) {
     helper.runAfterDelay(delay, () -> {
 
@@ -371,7 +351,6 @@ public class BackpackSlotSyncTests {
     }
   }
 
-  /** A player whose connection is an EmbeddedChannel: sent packets stay unencoded objects. */
   private static ServerPlayer player(GameTestHelper helper, String name) {
     MinecraftServer server = helper.getLevel().getServer();
     CommonListenerCookie cookie =
@@ -387,7 +366,6 @@ public class BackpackSlotSyncTests {
     return player;
   }
 
-  /** Iron backpack in back[0] with paper 1..36 in slots 0..35; player slots hold sticks 1..36. */
   private static void fixture(ServerPlayer server, ServerPlayer client) {
     ItemStack backpack = new ItemStack(BuiltInRegistries.ITEM.get(
         ResourceLocation.fromNamespaceAndPath("sophisticatedbackpacks", "iron_backpack")));
@@ -407,7 +385,6 @@ public class BackpackSlotSyncTests {
     }
   }
 
-  /** Flushes the connection and takes what it wrote since the last call; nothing is encoded. */
   private static List<Object> sent(ServerPlayer player) {
     EmbeddedChannel channel = (EmbeddedChannel) player.connection.getConnection().channel();
     channel.flush();
@@ -438,7 +415,6 @@ public class BackpackSlotSyncTests {
         .toList();
   }
 
-  /** The menu contents packet for a window, decoded the way the client receives it. */
   private static Optional<ClientboundContainerSetContentPacket> contents(GameTestHelper helper,
                                                                          List<Object> packets,
                                                                          int window) {
@@ -465,7 +441,6 @@ public class BackpackSlotSyncTests {
         ConnectionType.NEOFORGE);
   }
 
-  /** Each Curios menu position as "index:identifier[local]", with a "c" suffix for cosmetic. */
   private static List<String> curioSlots(AbstractContainerMenu menu) {
     List<String> slots = new ArrayList<>();
 
